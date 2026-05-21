@@ -5,10 +5,12 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SECTIONS = {
-    "sec-verdict": "verification/s1_verdict.png",
-    "sec-scatter": "verification/s2_scatter.png",
-    "sec-dow": "verification/s3_dow.png",
-    "sec-flatness": "verification/s4_flatness.png",
+    "sec-1-rate-strip": "verification/s1_rate_strip.png",
+    "sec-2-verdict": "verification/s2_verdict.png",
+    "sec-3-scatter": "verification/s3_scatter.png",
+    "sec-4-dow": "verification/s4_dow.png",
+    "sec-5-flatness": "verification/s5_flatness.png",
+    "sec-6-explorer": "verification/s6_explorer.png",
 }
 
 def main() -> int:

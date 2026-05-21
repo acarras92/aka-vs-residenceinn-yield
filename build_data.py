@@ -161,10 +161,16 @@ def main() -> None:
         for row in results
     ]
 
+    # Section 1 (forward-year rate strip) + Section 6 (raw explorer) payloads.
+    compset_quarterly = ay.compute_compset_rate_lines_by_quarter(df, dmin, dmax)
+    flat_stretches = ay.compute_flat_stretches(df, "aka_white_house")
+    flatness_scorecard = ay.compute_flatness_scorecard(df)
+    rates_explorer = ay.compute_rates_explorer(df)
+
     payload = {
         "meta": {
             "title": "Extended-Stay Yield Discipline — AKA vs DC Residence Inns",
-            "subtitle": "Brand.com LOS=1 | 366-day forward window | Lighthouse Rate Insight",
+            "subtitle": "AKA White House + DC Residence Inns · Brand.com LOS=1 · 366-day forward window",
             "source_file": canonical.name,
             "channel": meta.channel, "los": meta.los,
             "n_dates": n_dates, "date_min": dmin, "date_max": dmax,
@@ -181,6 +187,10 @@ def main() -> None:
         "scatter": scatter,
         "dow_heatmap": dow_heatmap,
         "flatness_bars": flatness_bars,
+        "compset_rate_lines_by_quarter": compset_quarterly,
+        "compset_flat_stretches": flat_stretches,
+        "flatness_scorecard": flatness_scorecard,
+        "rates": rates_explorer,
     }
 
     DATA_JS.write_text(
