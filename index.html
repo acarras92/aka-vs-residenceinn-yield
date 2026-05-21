@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Extended-Stay Yield Discipline — AKA vs DC Residence Inns</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --panel: #11151c;
+      --panel-2: #161b24;
+      --ink: #e6e6e6;
+      --ink-bright: #ffffff;
+      --muted: #8a92a3;
+      --muted-2: #5e6573;
+      --line: #1f2530;
+      --line-strong: #2a3140;
+      --accent: #f0b829;
+      --green: #22c55e;
+      --amber: #fbbf24;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --teal: #5eead4;
+      --tabular: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", sans-serif;
+      font-size: 13px; line-height: 1.5;
+    }
+    .container { max-width: 1480px; margin: 0 auto; padding: 32px 28px 80px; }
+
+    /* Header */
+    header { border-bottom: 1px solid var(--line-strong); padding-bottom: 18px; margin-bottom: 28px; }
+    header h1 {
+      margin: 0 0 4px; font-size: 22px; font-weight: 600;
+      letter-spacing: -0.01em; color: var(--ink-bright); font-family: var(--tabular);
+    }
+    header h1::before { content: "▸ "; color: var(--accent); }
+    header .subtitle { color: var(--muted); font-size: 12px; font-family: var(--tabular); letter-spacing: 0.02em; }
+    header .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .badge-tag {
+      display: inline-block; font-size: 10px; padding: 2px 7px;
+      background: var(--panel-2); border: 1px solid var(--line-strong);
+      color: var(--muted); border-radius: 3px;
+      font-family: var(--tabular); letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .badge-tag.green { color: var(--green); border-color: rgba(34,197,94,0.3); }
+    .badge-tag.blue  { color: var(--blue);  border-color: rgba(56,189,248,0.3); }
+
+    /* Sections */
+    section {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+      margin-bottom: 18px; padding: 20px 22px; position: relative;
+    }
+    section h2 {
+      margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--ink-bright);
+      letter-spacing: 0.02em; font-family: var(--tabular); text-transform: uppercase;
+    }
+    section h2::before { content: "■ "; color: var(--accent); margin-right: 2px; }
+    section .h2-sub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+    .src-tag {
+      position: absolute; top: 18px; right: 22px; font-size: 9px; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--muted-2); font-family: var(--tabular);
+      background: var(--panel-2); border: 1px solid var(--line); padding: 2px 6px; border-radius: 2px;
+    }
+    section.headline {
+      border-color: var(--accent); border-left-width: 3px;
+      box-shadow: 0 0 0 1px rgba(240, 184, 41, 0.04);
+    }
+    section.headline > h2 { font-size: 15px; }
+    section.headline > h2::before { content: "★ "; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; font-family: var(--tabular); }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; color: var(--ink); }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: var(--panel-2); font-weight: 500; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--line-strong); }
+    tr.reference-row td { background: rgba(239,68,68,0.04); }
+
+    /* Verdict badge (table cell) */
+    .vbadge {
+      display: inline-block; font-family: var(--tabular); font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 3px; letter-spacing: 0.03em;
+    }
+    .vbadge.DYNAMIC { color: var(--green); background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); }
+    .vbadge.PARTIALLY_DYNAMIC { color: var(--amber); background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35); }
+    .vbadge.STATIC, .vbadge.ANTI_YIELDS { color: var(--red); background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); }
+    .rule-mark { font-weight: 700; font-size: 13px; }
+    .rule-mark.pass { color: var(--green); }
+    .rule-mark.fail { color: var(--red); }
+    .rule-mark.na { color: var(--muted-2); }
+    .ref-note { color: var(--muted-2); font-size: 10px; }
+
+    /* Charts */
+    .canvas-wrap { position: relative; height: 360px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 8px; }
+    .canvas-wrap.short { height: 240px; }
+    .scatter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .scatter-panel .panel-title {
+      font-family: var(--tabular); font-size: 11px; color: var(--ink-bright);
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .scatter-panel .panel-r { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .scatter-panel .panel-r.muted { color: var(--muted-2); }
+
+    /* DOW heatmap (CSS grid) */
+    .heatmap-grid { display: grid; gap: 1px; background: var(--line); padding: 1px; border: 1px solid var(--line-strong); border-radius: 2px; }
+    .heatmap-grid .label-cell { background: var(--panel-2); color: var(--ink); font-size: 11px; padding: 8px 10px; font-family: var(--tabular); text-align: right; }
+    .heatmap-grid .head-cell { background: var(--panel-2); color: var(--muted); font-size: 10px; padding: 6px; font-family: var(--tabular); text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+    .heatmap-grid .data-cell { color: var(--ink-bright); font-size: 11px; padding: 8px 6px; font-family: var(--tabular); text-align: center; font-variant-numeric: tabular-nums; }
+    .heatmap-grid .data-cell.na { color: var(--muted-2); background: var(--panel) !important; }
+    .heatmap-legend { display: flex; gap: 10px; align-items: center; font-size: 10px; color: var(--muted); margin-top: 8px; font-family: var(--tabular); }
+    .heatmap-legend .swatch { display: inline-block; width: 16px; height: 11px; border: 1px solid var(--line-strong); }
+
+    .caveat {
+      background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.18);
+      border-left: 2px solid var(--blue); padding: 10px 14px; margin: 12px 0;
+      font-size: 12px; color: var(--ink); border-radius: 0 2px 2px 0;
+    }
+    .caveat strong { color: var(--blue); }
+    .method { font-size: 12px; color: var(--muted); }
+    .method ul { padding-left: 18px; margin: 6px 0 0; }
+    .method strong { color: var(--ink); }
+    .method code { background: var(--panel-2); padding: 1px 5px; border-radius: 2px; font-family: var(--tabular); font-size: 11px; color: var(--accent); }
+    .method li { margin-bottom: 6px; }
+    .footer { color: var(--muted-2); font-size: 11px; text-align: center; margin-top: 20px; font-family: var(--tabular); letter-spacing: 0.04em; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--panel); }
+    ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+    @media (max-width: 1080px) { .scatter-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .container { padding: 18px 14px 60px; }
+      .scatter-grid { grid-template-columns: 1fr; }
+      section { padding: 16px 14px; }
+      .src-tag { position: static; display: inline-block; margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>EXTENDED-STAY YIELD DISCIPLINE — AKA vs DC RESIDENCE INNS</h1>
+    <div class="subtitle" id="sub-line">Loading…</div>
+    <div class="badge-row">
+      <span class="badge-tag green">LIGHTHOUSE RATE INSIGHT</span>
+      <span class="badge-tag green">BRAND.COM · LOS=1</span>
+      <span class="badge-tag" id="coverage-badge">—</span>
+      <span class="badge-tag blue"><a href="#methodology" style="color:inherit;text-decoration:none;">METHODOLOGY ↓</a></span>
+    </div>
+  </header>
+
+  <!-- Section 1: Verdict comparison table (HEADLINE) -->
+  <section id="sec-verdict" class="headline">
+    <span class="src-tag">LIGHTHOUSE</span>
+    <h2>1. YIELD-DISCIPLINE VERDICT — DOES THE SEGMENT YIELD, OR JUST AKA?</h2>
+    <div class="h2-sub">One row per property. <strong style="color:var(--ink-bright);">Rule 1</strong> = demand correlation (Pearson r of nightly rate vs Lighthouse Market demand %, threshold r&nbsp;&gt;&nbsp;0.30). <strong style="color:var(--ink-bright);">Rule 2</strong> = DOW variance ((max−min)/mean by ISO week, 4-week rolling, threshold &gt;&nbsp;0.10). Verdict: DYNAMIC = both rules pass · PARTIALLY_DYNAMIC = one passes · STATIC = neither. AKA's row carries its known verdict (ANTI_YIELDS, 61% flat) from the existing multi-channel RM dashboard — not recomputed from this single-channel slice.</div>
+    <div class="table-wrap"><table id="verdict-table"></table></div>
+    <div class="caveat" id="verdict-readout">—</div>
+  </section>
+
+  <!-- Section 2: Demand correlation scatter (small multiples) -->
+  <section id="sec-scatter">
+    <span class="src-tag">LIGHTHOUSE</span>
+    <h2>2. DEMAND CORRELATION — DOES RATE TRACK MARKET DEMAND?</h2>
+    <div class="h2-sub">One panel per property. X = Lighthouse Market demand % · Y = property nightly rate · one dot per arrival date in the demand-populated window. A flat horizontal cloud = static pricing (rate ignores demand); an upward slope = dynamic. Trend line + Pearson r shown per panel. Market demand is Lighthouse-populated only ~60 days forward, so each panel carries ~50–60 dots, not 366.</div>
+    <div class="scatter-grid" id="scatter-grid"></div>
+  </section>
+
+  <!-- Section 3: DOW heatmap comparison -->
+  <section id="sec-dow">
+    <span class="src-tag">LIGHTHOUSE</span>
+    <h2>3. DAY-OF-WEEK PRICING — WHO PRICES WEEKENDS UP?</h2>
+    <div class="h2-sub">Median nightly rate by day of week, one row per property (available Brand.com LOS=1 rates across all 366 arrival dates). Cell shaded by rate within each row's own range — a flat row = no DOW yielding; a bright weekend block = systematic weekend pricing.</div>
+    <div id="dow-heatmap"></div>
+    <div class="heatmap-legend">
+      <span>Row-relative shade:</span>
+      <span class="swatch" style="background:var(--panel);"></span><span>row min</span>
+      <span class="swatch" style="background:var(--accent);"></span><span>row max</span>
+    </div>
+  </section>
+
+  <!-- Section 4: Flatness % comparison bar chart -->
+  <section id="sec-flatness">
+    <span class="src-tag">LIGHTHOUSE</span>
+    <h2>4. FLATNESS — % OF DATES ANCHORED TO THE 30-DAY MEDIAN</h2>
+    <div class="h2-sub">% of available arrival dates where the property's rate sits within 5% of its own trailing 30-day rolling median. Higher = flatter / more anchored. AKA's bar is its existing-dashboard finding (61%). Reference line at 10% marks a highly dynamic property. This is the single most legible read of operator yield discipline.</div>
+    <div class="canvas-wrap" style="height: 300px;"><canvas id="flatness-bar"></canvas></div>
+  </section>
+
+  <!-- Methodology -->
+  <section id="methodology">
+    <span class="src-tag">METHODOLOGY</span>
+    <h2>METHODOLOGY &amp; CAVEATS</h2>
+    <div class="method" id="methodology-body">—</div>
+  </section>
+
+  <div class="footer" id="footer">—</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script src="data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
